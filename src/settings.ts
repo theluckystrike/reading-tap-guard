@@ -1,5 +1,5 @@
-import { PluginSettingTab, type Notice, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems, redrawKeepFocus } from './license/github-obsidian';
+import { PluginSettingTab, type Notice, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, redrawKeepFocus, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { helloSettingItems } from './hello/settings';
 import { PRO_INTERVAL, PRO_UI, isPro, proNotice } from './pro';
 import { CORE_INTERVAL_MS, clampInterval, type TapAction } from './taps';
@@ -59,6 +59,7 @@ export class ReadingTapGuardSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'reading-tap-guard', surface: 'settings', detail: PRO_UI.proSummary }); } },
 			{
 				name: 'Double tap in reading view',
 				desc: 'What a double tap with a finger does in Reading view. The edit button and the "Toggle reading view" command always work.',
