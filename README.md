@@ -87,13 +87,16 @@ Obsidian counts a tap when a finger touches the note and lifts again, and it ign
 
 Yes. The edit button in the view header and the "Toggle reading view" command work as before. You can also set the double tap back to "Switch to editing" at any time.
 
-### Does it work on iPhone and iPad?
+## NoteMods Pro
 
-The plugin uses only standard browser events that iOS and Android both send. The automatic tests run in the desktop app with mobile emulation at phone and tablet size, with touch input from the test driver. They do not run on a real iPhone or Android device. If a double tap still opens the editor on your device, open an issue with your device and Obsidian version.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### A double tap still opened the editor once. Why?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-When a tap starts a small scroll, the browser cancels the tap, but Obsidian can still count it. The browser does not let a script cancel that touch during a scroll. On Obsidian 1.14.5, the version in the tests, the plugin resets the tap count of Obsidian after each such touch. On Obsidian 1.13 it cannot, because that version counts the cancelled touch at once.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
