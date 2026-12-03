@@ -34,7 +34,7 @@ The change takes effect at once.
 
 ### Shorter double tap interval (Pro)
 
-Obsidian counts two taps as a double tap when they are less than 500 ms apart. Pro adds the setting "Double tap interval", from 150 ms to 500 ms. With a short interval, two slow taps do not count, so a shaky hand or a bump in the road makes fewer accidental double taps. The interval applies to "Select the word" and to "Switch to editing". With "Switch to editing" and a short interval, the plugin finds the double tap itself and then opens the editor. $15 one time or $5 a month at [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=reading-tap-guard).
+Obsidian counts two taps as a double tap when they are less than 500 ms apart. Pro adds the setting "Double tap interval", from 150 ms to 500 ms. With a short interval, two slow taps do not count, so a shaky hand or a bump in the road makes fewer accidental double taps. The interval applies to "Select the word" and to "Switch to editing". With "Switch to editing" and a short interval, the plugin finds the double tap itself and then opens the editor. $29 once or $9 a month at [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=reading-tap-guard).
 
 <img src="https://raw.githubusercontent.com/theluckystrike/reading-tap-guard/HEAD/docs/settings.png" alt="The settings tab with the double tap setting, the Pro interval setting and the Pro section" width="720">
 
@@ -71,7 +71,7 @@ After a minor or major update, this plugin opens one What's new tab in the backg
 
 To sign in and enable Pro:
 
-1. Sponsor via [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=reading-tap-guard). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor via [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=reading-tap-guard). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Reading Tap Guard and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -89,7 +89,7 @@ Yes. The edit button in the view header and the "Toggle reading view" command wo
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&amount=29), before the next tier moves to $49 and then $79.
+One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and then $79.
 
 | Plan | Price | Included |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 ## Payment, account and network
 
-The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $5 a month or more, or $15 once. A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
+The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
