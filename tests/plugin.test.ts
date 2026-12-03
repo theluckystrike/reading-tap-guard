@@ -18,4 +18,13 @@ describe('ReadingTapGuardPlugin', () => {
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings({ action: 'toString' as never })).toEqual(DEFAULT_SETTINGS);
 	});
+
+	it('clears guard and pro references cleanly on onunload', async () => {
+		const app = App.createConfigured__({ files: { 'notes/a.md': '# Hello world' } });
+		const plugin = new ReadingTapGuardPlugin(app as never, manifest as never);
+		await plugin.loadSettings();
+		plugin.onunload();
+		expect(plugin.guard).toBeNull();
+		expect(plugin.pro).toBeNull();
+	});
 });

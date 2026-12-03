@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { TapGuard, selectWordAt } from '../src/guard';
-import { effective, type TapAction } from '../src/taps';
+import { effective, nextTap, ruleWordBounds, wordBounds, type TapAction } from '../src/taps';
 
 // DOM tests of rules 2 to 5 with synthetic touch PointerEvents (happy-dom).
 function setup(action: TapAction, interval = 500, pro = false) {
@@ -138,8 +138,47 @@ describe('scroll-cancelled tap (rule 12)', () => {
 });
 
 describe('selectWordAt', () => {
-	it('returns "" when no caret is found', () => {
+	it('returns "" when no caret is found or coordinates are non-finite', () => {
 		document.body.innerHTML = '<div class="markdown-reading-view"><p>Hi</p></div>';
-		expect(selectWordAt(document.querySelector('.markdown-reading-view')!, 1, 1)).toBe('');
+		const reading = document.querySelector<HTMLElement>('.markdown-reading-view')!;
+		expect(selectWordAt(reading, 1, 1)).toBe('');
+		expect(selectWordAt(reading, Number.NaN, 1)).toBe('');
+		expect(selectWordAt(reading, 1, Number.POSITIVE_INFINITY)).toBe('');
+	});
+
+	it('handles caretPositionFromPoint returning a null offsetNode without throwing', () => {
+		document.body.innerHTML = '<div class="markdown-reading-view"><p>Hi</p></div>';
+		const reading = document.querySelector<HTMLElement>('.markdown-reading-view')!;
+		const doc = document as unknown as Record<string, unknown>;
+		const prev = doc['caretPositionFromPoint'];
+		doc['caretPositionFromPoint'] = () => ({ offsetNode: null, offset: 0 });
+		try {
+			expect(selectWordAt(reading, 1, 1)).toBe('');
+		} finally {
+			if (prev === undefined) delete doc['caretPositionFromPoint'];
+			else doc['caretPositionFromPoint'] = prev;
+		}
+	});
+});
+
+describe('defensive tap and word bounds guards', () => {
+	it('rejects non-finite, negative-duration, and backward-clock taps in nextTap', () => {
+		const valid = { down: 100, up: 120, x: 10, y: 10, moved: 0, control: false };
+		const first = nextTap(null, valid, 500);
+		expect(first.state).not.toBeNull();
+		expect(nextTap(first.state, { ...valid, moved: Number.NaN }, 500)).toEqual({ state: null, double: false });
+		expect(nextTap(first.state, { ...valid, down: 200, up: 150 }, 500)).toEqual({ state: null, double: false });
+		expect(nextTap(first.state, { ...valid, down: 50, up: 80 }, 500)).toEqual({ state: { up: 80, x: 10, y: 10 }, double: false });
+	});
+
+	it('returns null for empty text or out-of-range offsets in wordBounds and ruleWordBounds', () => {
+		expect(wordBounds('', 0)).toBeNull();
+		expect(wordBounds('hello', -1)).toBeNull();
+		expect(wordBounds('hello', Number.NaN)).toBeNull();
+		expect(wordBounds('hello', 100)).toBeNull();
+		expect(ruleWordBounds('', 0)).toBeNull();
+		expect(ruleWordBounds('hello', -1)).toBeNull();
+		expect(ruleWordBounds('hello', Number.NaN)).toBeNull();
+		expect(ruleWordBounds('hello', 100)).toBeNull();
 	});
 });

@@ -35,8 +35,21 @@ export interface TapStep {
 /** Adds one tap (rule 5 of the spec). A double tap clears the state, so a third tap starts a new pair. */
 export function nextTap(state: TapState | null, tap: Tap, interval: number): TapStep {
 	if (tap.control) return { state: null, double: false };
+	if (
+		!Number.isFinite(tap.down) ||
+		!Number.isFinite(tap.up) ||
+		!Number.isFinite(tap.x) ||
+		!Number.isFinite(tap.y) ||
+		!Number.isFinite(tap.moved) ||
+		!Number.isFinite(interval) ||
+		tap.up < tap.down ||
+		tap.moved < 0
+	) {
+		return { state: null, double: false };
+	}
 	if (tap.up - tap.down > MAX_PRESS_MS || tap.moved >= MAX_DISTANCE_PX) return { state: null, double: false };
-	if (state && tap.up - state.up < interval && Math.hypot(tap.x - state.x, tap.y - state.y) < MAX_DISTANCE_PX) {
+	const dt = state ? tap.up - state.up : -1;
+	if (state && dt >= 0 && dt < interval && Math.hypot(tap.x - state.x, tap.y - state.y) < MAX_DISTANCE_PX) {
 		return { state: null, double: true };
 	}
 	return { state: { up: tap.up, x: tap.x, y: tap.y }, double: false };
@@ -87,6 +100,7 @@ const WORD_CHAR = /[\p{L}\p{N}\p{M}_]/u;
  * An apostrophe between two word characters is part of the word ("don't").
  */
 export function wordBounds(text: string, offset: number): [number, number] | null {
+	if (!text || !Number.isFinite(offset) || offset < 0 || offset > text.length) return null;
 	const seg = segmentWord(text, offset);
 	if (seg !== undefined) return seg;
 	return ruleWordBounds(text, offset);
@@ -119,6 +133,7 @@ function segmentWord(text: string, offset: number): [number, number] | null | un
 
 /** The fallback rule without Intl.Segmenter. A run of CJK characters counts as one word here. */
 export function ruleWordBounds(text: string, offset: number): [number, number] | null {
+	if (!text || !Number.isFinite(offset) || offset < 0 || offset > text.length) return null;
 	const chars = Array.from(text);
 	// Map the UTF-16 offset to a code point index.
 	let cp = 0;

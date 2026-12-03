@@ -106,7 +106,9 @@ export class TapGuard {
 
 	private move(e: PointerEvent): void {
 		const p = e.pointerType === 'touch' ? this.presses.get(e.pointerId) : undefined;
-		if (p) p.moved = Math.max(p.moved, Math.hypot(e.clientX - p.x, e.clientY - p.y));
+		if (!p) return;
+		const dist = Math.hypot(e.clientX - p.x, e.clientY - p.y);
+		if (Number.isFinite(dist)) p.moved = Math.max(p.moved, dist);
 	}
 
 	private cancel(e: PointerEvent): void {
@@ -148,13 +150,13 @@ function caretAt(doc: Document, x: number, y: number): { node: Node; offset: num
 	const fns = doc as unknown as Record<string, unknown>;
 	const byPosition = fns['caretPositionFromPoint'];
 	if (typeof byPosition === 'function') {
-		const pos = (byPosition as (x: number, y: number) => { offsetNode: Node; offset: number } | null).call(doc, x, y);
-		if (pos) return { node: pos.offsetNode, offset: pos.offset };
+		const pos = (byPosition as (x: number, y: number) => { offsetNode: Node | null; offset: number } | null).call(doc, x, y);
+		if (pos?.offsetNode) return { node: pos.offsetNode, offset: pos.offset };
 	}
 	const byRange = fns['caretRangeFromPoint'];
 	if (typeof byRange === 'function') {
 		const range = (byRange as (x: number, y: number) => Range | null).call(doc, x, y);
-		if (range) return { node: range.startContainer, offset: range.startOffset };
+		if (range?.startContainer) return { node: range.startContainer, offset: range.startOffset };
 	}
 	return null;
 }
@@ -179,6 +181,7 @@ function textAtPoint(doc: Document, x: number, y: number): { node: Node; offset:
 
 /** Selects the word under the point inside reading. Returns the selected text, or "" when no word is there. */
 export function selectWordAt(reading: HTMLElement, x: number, y: number): string {
+	if (!Number.isFinite(x) || !Number.isFinite(y)) return '';
 	const doc = reading.ownerDocument;
 	let caret = caretAt(doc, x, y);
 	if (!caret || caret.node.nodeType !== 3) caret = textAtPoint(doc, x, y);

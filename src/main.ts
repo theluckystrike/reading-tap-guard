@@ -21,6 +21,8 @@ export default class ReadingTapGuardPlugin extends Plugin {
 	pro: SponsorsManager | null = null;
 	guard: TapGuard | null = null;
 	private settingTab: ReadingTapGuardSettingTab | null = null;
+	private unloaded = false;
+	private readonly pendingCleanups = new Set<() => void>();
 
 	async onload(): Promise<void> {
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
@@ -51,13 +53,20 @@ export default class ReadingTapGuardPlugin extends Plugin {
 		this.register(() => guard.reset());
 
 		this.app.workspace.onLayoutReady(() => {
+			if (this.pro !== pro) return;
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
 		});
 	}
 
 	onunload(): void {
+		this.unloaded = true;
+		for (const clear of this.pendingCleanups) clear();
+		this.pendingCleanups.clear();
+		this.guard?.reset();
 		this.guard = null;
+		this.pro = null;
+		this.settingTab = null;
 		resetPro();
 	}
 
@@ -66,38 +75,68 @@ export default class ReadingTapGuardPlugin extends Plugin {
 		const guard = this.guard;
 		if (!guard) return;
 		this.app.workspace.iterateAllLeaves((leaf) => {
-			guard.attach(leaf.view.containerEl.win, add);
+			const win = leaf.view?.containerEl?.win;
+			if (win) guard.attach(win, add);
 		});
+	}
+
+	private trackTimer(win: Window, fn: () => void, ms: number): () => void {
+		let id: number | null = null;
+		const cancel = (): void => {
+			if (id !== null) {
+				win.clearTimeout(id);
+				id = null;
+			}
+			this.pendingCleanups.delete(cancel);
+		};
+		this.pendingCleanups.add(cancel);
+		id = win.setTimeout(() => {
+			id = null;
+			this.pendingCleanups.delete(cancel);
+			if (!this.unloaded) fn();
+		}, ms);
+		return cancel;
 	}
 
 	/** Runs the chosen action for a double tap that the plugin found (rules 6 and 8). */
 	private doubleTap(reading: HTMLElement, x: number, y: number, win: Window): void {
+		if (this.unloaded) return;
 		const action = this.settings.action;
 		if (action === 'select-word') {
 			const apply = (): void => {
-				if (reading.isConnected) selectWordAt(reading, x, y);
+				if (!this.unloaded && reading.isConnected) selectWordAt(reading, x, y);
 			};
-			win.setTimeout(apply, ACTION_DELAY_MS);
+			this.trackTimer(win, apply, ACTION_DELAY_MS);
 			// A finger tap also makes mouse events after it. Their mousedown moves the caret and clears the selection.
 			// Select the word again just after the click of the second tap.
 			const onClick = (): void => {
-				win.setTimeout(apply, 0);
+				this.pendingCleanups.delete(dropClick);
+				this.trackTimer(win, apply, 0);
 			};
+			const dropClick = (): void => {
+				win.removeEventListener('click', onClick, { capture: true });
+				this.pendingCleanups.delete(dropClick);
+			};
+			this.pendingCleanups.add(dropClick);
 			win.addEventListener('click', onClick, { capture: true, once: true });
-			win.setTimeout(() => win.removeEventListener('click', onClick, { capture: true }), CLICK_WAIT_MS);
+			this.trackTimer(win, dropClick, CLICK_WAIT_MS);
 			return;
 		}
-		win.setTimeout(() => {
-			if (!reading.isConnected) return;
-			if (action !== 'edit') return;
-			// As core does: keep Reading view while the user has text selected.
-			const sel = win.getSelection();
-			if (sel && !sel.isCollapsed) return;
-			const leaf = this.app.workspace.getLeavesOfType('markdown').find((l) => l.view instanceof MarkdownView && l.view.containerEl.contains(reading));
-			if (!leaf || !(leaf.view instanceof MarkdownView) || leaf.view.getMode() !== 'preview') return;
-			const state = leaf.getViewState();
-			void leaf.setViewState({ ...state, state: { ...state.state, mode: 'source' } });
-		}, ACTION_DELAY_MS);
+		this.trackTimer(
+			win,
+			() => {
+				if (!reading.isConnected) return;
+				if (action !== 'edit') return;
+				// As core does: keep Reading view while the user has text selected.
+				const sel = win.getSelection();
+				if (sel && !sel.isCollapsed) return;
+				const leaf = this.app.workspace.getLeavesOfType('markdown').find((l) => l.view instanceof MarkdownView && l.view.containerEl.contains(reading));
+				if (!leaf || !(leaf.view instanceof MarkdownView) || leaf.view.getMode() !== 'preview') return;
+				const state = leaf.getViewState();
+				void leaf.setViewState({ ...state, state: { ...state.state, mode: 'source' } });
+			},
+			ACTION_DELAY_MS,
+		);
 	}
 
 	async loadSettings(): Promise<void> {
