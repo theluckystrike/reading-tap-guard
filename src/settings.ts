@@ -59,7 +59,23 @@ export class ReadingTapGuardSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'reading-tap-guard', surface: 'settings', detail: PRO_UI.proSummary }); } },
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'reading-tap-guard',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Tune the double tap interval from 150 ms to 500 ms',
+							'Reduce accidental triggers for Select the word and Switch to editing',
+							'Keep your custom interval synced across desktop and mobile devices',
+						],
+					});
+				},
+			},
 			{
 				name: 'Double tap in reading view',
 				desc: 'What a double tap with a finger does in Reading view. The edit button and the "Toggle reading view" command always work.',
