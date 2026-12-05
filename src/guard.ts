@@ -11,7 +11,12 @@ export const CONTROL_SELECTOR = [
 	'textarea',
 	'label',
 	'summary',
+	'audio',
+	'video',
 	'[role="button"]',
+	'[role="link"]',
+	'[role="checkbox"]',
+	'[role="switch"]',
 	'[contenteditable="true"]',
 	'.clickable-icon',
 	'.internal-link',
@@ -21,6 +26,8 @@ export const CONTROL_SELECTOR = [
 	'.collapse-indicator',
 	'.callout-fold',
 	'.copy-code-button',
+	'.edit-block-button',
+	'.footnote-link',
 	'.markdown-embed-link',
 ].join(', ');
 
@@ -102,6 +109,11 @@ export class TapGuard {
 			return;
 		}
 		this.presses.set(e.pointerId, { down: Date.now(), x: e.clientX, y: e.clientY, moved: 0, reading, control: el.closest(CONTROL_SELECTOR) !== null });
+		// A multi-touch gesture (two-finger tap or pinch) never counts as a single-finger double tap.
+		if (this.presses.size > 1) {
+			for (const p of this.presses.values()) p.control = true;
+			this.state = null;
+		}
 	}
 
 	private move(e: PointerEvent): void {

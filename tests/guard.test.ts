@@ -73,6 +73,36 @@ describe('TapGuard', () => {
 		tap('a');
 		expect(s.doubles).toEqual([]);
 	});
+	it('ignores simultaneous two-finger touches as a multi-touch gesture', () => {
+		const s = setup('select-word');
+		cleanup = s.off;
+		const p = document.getElementById('p')!;
+		const f1 = { pointerType: 'touch', pointerId: 1, button: 0, isPrimary: true, bubbles: true, cancelable: true, clientX: 10, clientY: 10 };
+		const f2 = { pointerType: 'touch', pointerId: 2, button: 0, isPrimary: false, bubbles: true, cancelable: true, clientX: 15, clientY: 10 };
+		p.dispatchEvent(new PointerEvent('pointerdown', f1));
+		p.dispatchEvent(new PointerEvent('pointerdown', f2));
+		p.dispatchEvent(new PointerEvent('pointerup', f1));
+		p.dispatchEvent(new PointerEvent('pointerup', f2));
+		expect(s.doubles).toEqual([]);
+	});
+	it('does not count taps on ARIA checkboxes or edit-block buttons', () => {
+		const s = setup('select-word');
+		cleanup = s.off;
+		const reading = document.querySelector('.markdown-reading-view')!;
+		const btn = document.createElement('span');
+		btn.id = 'eb';
+		btn.className = 'edit-block-button';
+		reading.appendChild(btn);
+		const chk = document.createElement('span');
+		chk.id = 'chk';
+		chk.setAttribute('role', 'checkbox');
+		reading.appendChild(chk);
+		tap('eb');
+		tap('eb');
+		tap('chk');
+		tap('chk');
+		expect(s.doubles).toEqual([]);
+	});
 	it('a pointercancel clears the count', () => {
 		const s = setup('select-word');
 		cleanup = s.off;
