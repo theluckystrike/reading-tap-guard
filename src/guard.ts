@@ -17,6 +17,9 @@ export const CONTROL_SELECTOR = [
 	'[role="link"]',
 	'[role="checkbox"]',
 	'[role="switch"]',
+	'[role="tab"]',
+	'[role="menuitem"]',
+	'[role="option"]',
 	'[contenteditable="true"]',
 	'.clickable-icon',
 	'.internal-link',
@@ -29,6 +32,7 @@ export const CONTROL_SELECTOR = [
 	'.edit-block-button',
 	'.footnote-link',
 	'.markdown-embed-link',
+	'.metadata-property',
 ].join(', ');
 
 interface Press {
@@ -47,7 +51,7 @@ function elementOf(target: EventTarget | null): Element | null {
 	return node.nodeType === 1 ? (node as Element) : node.parentElement;
 }
 
-export type GuardEvent = 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel' | 'touchend';
+export type GuardEvent = 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel' | 'touchend' | 'blur';
 /** Registers one listener so that it detaches on unload. */
 export type AddListener = <K extends GuardEvent>(win: Window, type: K, cb: (e: WindowEventMap[K]) => void, opts: AddEventListenerOptions) => void;
 
@@ -75,6 +79,8 @@ export class TapGuard {
 		add(win, 'pointercancel', (e) => this.cancel(e), { capture: true, passive: true });
 		// Bubble phase: runs after the touchend listener of core on the Reading view element.
 		add(win, 'touchend', () => this.afterTouchEnd(win), { passive: true });
+		// Clear stuck pointers and pending tap state when the window loses focus (e.g. app switch on mobile).
+		add(win, 'blur', () => this.reset(), { passive: true });
 		return true;
 	}
 
@@ -149,7 +155,14 @@ export class TapGuard {
 		}
 		const moved = press ? Math.max(press.moved, Math.hypot(e.clientX - press.x, e.clientY - press.y)) : 0;
 		const now = Date.now();
-		const tap = { down: press?.down ?? now, up: now, x: e.clientX, y: e.clientY, moved, control: !press || press.control || press.reading !== reading };
+		const tap = {
+			down: press?.down ?? now,
+			up: now,
+			x: e.clientX,
+			y: e.clientY,
+			moved,
+			control: !press || press.control || press.reading !== reading || el?.closest(CONTROL_SELECTOR) !== null,
+		};
 		const step = nextTap(this.state, tap, eff.interval);
 		this.state = step.state;
 		if (step.double) this.onDouble(reading, e.clientX, e.clientY, win);
@@ -175,6 +188,7 @@ function caretAt(doc: Document, x: number, y: number): { node: Node; offset: num
 
 /** Fallback: the text node and offset under the point, found from the rectangles of the characters. */
 function textAtPoint(doc: Document, x: number, y: number): { node: Node; offset: number } | null {
+	if (typeof doc.elementFromPoint !== 'function') return null;
 	const el = doc.elementFromPoint(x, y);
 	if (!el) return null;
 	const range = doc.createRange();

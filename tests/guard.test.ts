@@ -123,6 +123,46 @@ describe('TapGuard', () => {
 		s.off();
 		expect(tap('p').defaultPrevented).toBe(false);
 	});
+	it('resets pending tap state and stuck pointers on window blur', () => {
+		const s = setup('select-word');
+		cleanup = s.off;
+		const p = document.getElementById('p')!;
+		tap('p', 10);
+		// Simulate an unfinished touch interrupted by an app switch.
+		p.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', pointerId: 7, button: 0, isPrimary: true, bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));
+		window.dispatchEvent(new Event('blur'));
+		// First tap after blur should not complete a double tap with the pre-blur tap.
+		tap('p', 10, 'touch', 2);
+		expect(s.doubles).toEqual([]);
+		// Second tap after blur completes a normal double tap without false multi-touch.
+		tap('p', 12, 'touch', 2);
+		expect(s.doubles).toEqual([12]);
+	});
+	it('ignores taps on Reading view properties and ARIA tabs, or taps released on a control', () => {
+		const s = setup('select-word');
+		cleanup = s.off;
+		const reading = document.querySelector('.markdown-reading-view')!;
+		const prop = document.createElement('div');
+		prop.id = 'prop';
+		prop.className = 'metadata-property';
+		reading.appendChild(prop);
+		const tab = document.createElement('span');
+		tab.id = 'tab';
+		tab.setAttribute('role', 'tab');
+		reading.appendChild(tab);
+		tap('prop');
+		tap('prop');
+		tap('tab');
+		tap('tab');
+		// Press on paragraph, release on link control.
+		const p = document.getElementById('p')!;
+		const a = document.getElementById('a')!;
+		const init = { pointerType: 'touch', pointerId: 3, button: 0, isPrimary: true, bubbles: true, cancelable: true, clientX: 10, clientY: 10 };
+		tap('p', 10, 'touch', 3);
+		p.dispatchEvent(new PointerEvent('pointerdown', init));
+		a.dispatchEvent(new PointerEvent('pointerup', init));
+		expect(s.doubles).toEqual([]);
+	});
 });
 
 /** A tap that the browser cancels for a scroll: pointerdown, pointercancel, then touchend. Gives the focusout count. */
