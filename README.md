@@ -126,11 +126,11 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 
 MIT
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Reading Tap Guard.
-2. Open the Reading Tap Guard settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Enable Reading Tap Guard in Obsidian Settings under Community plugins, then open any note in Reading view on your phone, tablet, or touch screen.
+2. Double tap a paragraph to confirm the note stays in Reading view while single taps still open links and toggle task checkboxes.
+3. Open Settings under Reading Tap Guard to switch the double tap action between Do nothing, Select the word, or Switch to editing whenever you want.
 
 ## Free and Pro comparison
 
@@ -145,3 +145,7 @@ MIT
 - [Sponsor monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs tailored vault automation or a private workflow plugin, see [NoteMods custom builds](https://notemods.com/custom/) for a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For ready-made plugins across the full catalog, [NoteMods Pro](https://notemods.com/pro/) is $9/mo monthly or $29 lifetime.
