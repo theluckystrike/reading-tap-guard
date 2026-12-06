@@ -4,13 +4,20 @@ import type { Setting, SettingDefinition } from 'obsidian';
 
 export const PRO_VALUE_HEADLINE = 'One $29 payment unlocks lifetime Pro across 278+ NoteMods plugins';
 export const PRO_VALUE_PRIMARY_CTA_TEXT = 'Unlock lifetime Pro ($29 once)';
+export const PRO_VALUE_MONTHLY_CTA_TEXT = 'Sponsor monthly ($9/mo, cancel anytime)';
 export const PRO_VALUE_CTA_TEXT = 'Compare all 278+ Pro plugins';
 export const PRO_VALUE_ACTIVATION_NOTE =
 	'Activate instantly with GitHub sign-in below after sponsoring. No license keys to copy.';
 export const PRO_VALUE_PRICE_LOCK =
-	'191 licenses sold (41 of 150 Tier 2 licenses sold). Current price is $29 once (next tier $49, final $79) or $9 a month.';
-export const PRO_SPONSOR_CHECKOUT_URL = 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565';
-export const PRO_MONTHLY_CHECKOUT_URL = 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring';
+	'191 licenses sold (41 of 150 Tier 2 licenses sold). Current price is $29 once (next tier $49, final $79) or $9/mo monthly (cancel anytime).';
+export const PRO_SPONSOR_CHECKOUT_URL =
+	'https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time';
+export const PRO_MONTHLY_CHECKOUT_URL =
+	'https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring';
+export const PRO_VALUE_PRIMARY_ARIA_LABEL =
+	'Sponsor $29 one-time on GitHub Sponsors for lifetime Pro access across all NoteMods plugins';
+export const PRO_VALUE_MONTHLY_ARIA_LABEL =
+	'Sponsor $9 per month on GitHub Sponsors for monthly Pro access, cancel anytime';
 export const PRO_BRAT_CTA_TEXT = 'Install 141+ Bases and MCP plugins via BRAT';
 export const PRO_BRAT_INSTALL_URL = 'https://notemods.com/install-now/';
 export const PRO_TOOLS_URL = 'https://notemods.com/tools/';
@@ -83,6 +90,17 @@ export function renderProValueCard(containerEl: HTMLElement, options: ProValueCa
 		attr: {
 			target: '_blank',
 			rel: 'noopener noreferrer',
+			'aria-label': PRO_VALUE_PRIMARY_ARIA_LABEL,
+		},
+	});
+	actions.createEl('a', {
+		text: PRO_VALUE_MONTHLY_CTA_TEXT,
+		cls: 'pf-pro-value-card-cta-monthly',
+		href: PRO_MONTHLY_CHECKOUT_URL,
+		attr: {
+			target: '_blank',
+			rel: 'noopener noreferrer',
+			'aria-label': PRO_VALUE_MONTHLY_ARIA_LABEL,
 		},
 	});
 	actions.createEl('a', {
@@ -130,6 +148,17 @@ export function proValueCardSettingItem(options: ProValueCardOptions): SettingDe
 				attr: {
 					target: '_blank',
 					rel: 'noopener noreferrer',
+					'aria-label': PRO_VALUE_PRIMARY_ARIA_LABEL,
+				},
+			});
+			setting.controlEl.createEl('a', {
+				text: PRO_VALUE_MONTHLY_CTA_TEXT,
+				cls: 'pf-pro-value-card-cta-monthly',
+				href: PRO_MONTHLY_CHECKOUT_URL,
+				attr: {
+					target: '_blank',
+					rel: 'noopener noreferrer',
+					'aria-label': PRO_VALUE_MONTHLY_ARIA_LABEL,
 				},
 			});
 			setting.controlEl.createEl('a', {
