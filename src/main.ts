@@ -1,11 +1,11 @@
-import { MarkdownView, Plugin, type WorkspaceWindow } from 'obsidian';
+import { MarkdownView, Notice, Plugin, type WorkspaceWindow } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
 import { setupHello } from './hello/index';
 import { SPONSORS, bindPro, isPro, resetPro } from './pro';
-import { DEFAULT_SETTINGS, ReadingTapGuardSettingTab, normalizeSettings, type ReadingTapGuardSettings } from './settings';
+import { ACTIONS, DEFAULT_SETTINGS, ReadingTapGuardSettingTab, normalizeSettings, type ReadingTapGuardSettings } from './settings';
 import { TapGuard, selectWordAt, type AddListener } from './guard';
-import { effective } from './taps';
+import { cycleTapAction, effective, toggleTapGuard } from './taps';
 import WHATS_NEW from './whats-new.json';
 
 /** How often to ask the license state whether a check is due. It sends a request only when signed in and due (7 days). */
@@ -36,6 +36,22 @@ export default class ReadingTapGuardPlugin extends Plugin {
 		this.register(pro.onChange(() => this.settingTab?.update()));
 		this.settingTab = new ReadingTapGuardSettingTab(this.app, this);
 		this.addSettingTab(this.settingTab);
+
+		this.addCommand({
+			id: 'cycle-double-tap-action',
+			name: 'Cycle double tap action',
+			callback: () => {
+				void this.cycleDoubleTapAction();
+			},
+		});
+
+		this.addCommand({
+			id: 'toggle-double-tap-guard',
+			name: 'Toggle double tap guard',
+			callback: () => {
+				void this.toggleDoubleTapGuard();
+			},
+		});
 
 		// Rule 10: the guard reads the settings and the Pro state at each event.
 		const guard = new TapGuard(
@@ -146,5 +162,20 @@ export default class ReadingTapGuardPlugin extends Plugin {
 	async saveSettings(): Promise<void> {
 		await this.saveData(this.settings);
 		this.guard?.reset();
+		this.settingTab?.update();
+	}
+
+	async cycleDoubleTapAction(): Promise<void> {
+		const next = cycleTapAction(this.settings.action);
+		this.settings.action = next;
+		await this.saveSettings();
+		new Notice(`Double tap action set to ${ACTIONS[next]}.`);
+	}
+
+	async toggleDoubleTapGuard(): Promise<void> {
+		const next = toggleTapGuard(this.settings.action);
+		this.settings.action = next;
+		await this.saveSettings();
+		new Notice(`Double tap action set to ${ACTIONS[next]}.`);
 	}
 }

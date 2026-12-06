@@ -28,7 +28,7 @@ The setting "Double tap in reading view" has three values.
 - Select the word. A double tap selects the word under your finger, so that you can copy it or look it up.
 - Switch to editing. It gives the Obsidian behavior. Pick it to get the old double tap back without removing the plugin.
 
-The change takes effect at once.
+The change takes effect at once. You can also run "Cycle double tap action" or "Toggle double tap guard" from the command palette or mobile toolbar to switch modes without opening Settings.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/reading-tap-guard/HEAD/docs/select-word.png" alt="Reading view with the word quick selected after a double tap on it" width="720">
 

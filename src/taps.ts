@@ -3,6 +3,20 @@
 /** What a double tap in Reading view does. */
 export type TapAction = 'nothing' | 'select-word' | 'edit';
 
+/** Ordered list of double tap actions for cycling from the command palette or mobile toolbar. */
+export const TAP_ACTION_ORDER: readonly TapAction[] = ['nothing', 'select-word', 'edit'];
+
+/** Advances to the next double tap action in order: nothing -> select-word -> edit -> nothing. */
+export function cycleTapAction(current: TapAction): TapAction {
+	const index = TAP_ACTION_ORDER.indexOf(current);
+	return TAP_ACTION_ORDER[(index + 1) % TAP_ACTION_ORDER.length] ?? 'nothing';
+}
+
+/** Toggles between guarding double taps (nothing) and Obsidian default (edit). */
+export function toggleTapGuard(current: TapAction): TapAction {
+	return current === 'edit' ? 'nothing' : 'edit';
+}
+
 /** Obsidian core values (KILLGATE.md part b): 2 taps within 500 ms and 30 px; a press of 500 ms or more is not a tap. */
 export const CORE_INTERVAL_MS = 500;
 export const MAX_DISTANCE_PX = 30;
